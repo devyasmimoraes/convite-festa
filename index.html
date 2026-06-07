@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Você foi convocado(a)! • Festa de Aniversário</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --verde:#009739;
+    --verde-esc:#00642a;
+    --verde-claro:#1eb854;
+    --amarelo:#ffd200;
+    --amarelo-esc:#e6bd00;
+    --branco:#ffffff;
+    --gramado-a:#0b8a3d;
+    --gramado-b:#0a7d37;
+    --display:'Anton',sans-serif;
+    --body:'Archivo',sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--body);
+    color:#0a2e16;
+    min-height:100vh;
+    position:relative;
+    overflow-x:hidden;
+    background:repeating-linear-gradient(90deg,var(--gramado-a) 0 56px,var(--gramado-b) 56px 112px);
+  }
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.12),transparent 55%),
+               radial-gradient(140% 120% at 50% 100%,rgba(0,0,0,.45),transparent 60%);
+  }
+  #confetti{position:fixed;inset:0;z-index:60;pointer-events:none}
+  .wrap{position:relative;z-index:2;max-width:600px;margin:0 auto;padding:30px 16px 70px}
+
+  .ticket{
+    position:relative;background:var(--branco);border-radius:24px;
+    box-shadow:0 40px 80px -24px rgba(0,0,0,.55),0 0 0 6px rgba(255,255,255,.12);
+    overflow:hidden;
+    opacity:0;transform:translateY(24px) scale(.98);animation:pop .7s .05s cubic-bezier(.2,.9,.3,1.3) forwards;
+  }
+  .banner{position:relative;background:linear-gradient(135deg,var(--verde),var(--verde-esc));padding:30px 26px 60px;text-align:center;overflow:hidden}
+  .banner::after{
+    content:"";position:absolute;inset:0;opacity:.16;
+    background:radial-gradient(circle at 18% 22%,var(--amarelo) 0 9px,transparent 10px),
+              radial-gradient(circle at 82% 30%,var(--amarelo) 0 6px,transparent 7px),
+              radial-gradient(circle at 30% 78%,var(--amarelo) 0 5px,transparent 6px),
+              radial-gradient(circle at 70% 82%,var(--amarelo) 0 8px,transparent 9px);
+  }
+  .flag-tag{
+    position:relative;z-index:2;display:inline-flex;align-items:center;gap:8px;
+    background:var(--amarelo);color:var(--verde-esc);font-weight:800;font-size:12px;
+    letter-spacing:1.5px;text-transform:uppercase;padding:7px 16px;border-radius:999px;
+    margin-bottom:18px;box-shadow:0 6px 16px -6px rgba(0,0,0,.4);
+  }
+  .stars{position:relative;z-index:2;color:var(--amarelo);font-size:14px;letter-spacing:6px;margin-bottom:10px}
+  .banner h1{
+    position:relative;z-index:2;font-family:var(--display);font-weight:400;
+    color:var(--branco);line-height:.92;font-size:clamp(40px,12vw,74px);letter-spacing:1px;
+    text-shadow:0 4px 0 var(--verde-esc),0 14px 30px rgba(0,0,0,.35);
+  }
+  .banner h1 .amarela{color:var(--amarelo);text-shadow:0 4px 0 var(--amarelo-esc),0 14px 30px rgba(0,0,0,.35)}
+  .banner .sub{
+    position:relative;z-index:2;color:rgba(255,255,255,.92);font-size:15px;font-weight:500;
+    margin-top:14px;max-width:34ch;margin-left:auto;margin-right:auto;line-height:1.45;
+  }
+  .ball{position:absolute;z-index:2;right:18px;top:14px;width:52px;height:52px;animation:spin 7s linear infinite}
+  .perf{position:relative;height:0}
+  .perf::before,.perf::after{
+    content:"";position:absolute;top:-16px;width:32px;height:32px;border-radius:50%;
+    background:var(--gramado-b);box-shadow:0 6px 12px -4px rgba(0,0,0,.4) inset;
+  }
+  .perf::before{left:-16px}.perf::after{right:-16px}
+  .dash{position:absolute;top:-1px;left:24px;right:24px;height:2px;background:repeating-linear-gradient(90deg,#cfd8d2 0 10px,transparent 10px 20px)}
+
+  .content{padding:42px 26px 34px}
+  .lineup{display:grid;grid-template-columns:repeat(3,1fr);border:2px solid #e7ece9;border-radius:16px;overflow:hidden;margin-bottom:26px}
+  .lineup .cell{padding:16px 10px;text-align:center;border-right:2px solid #e7ece9}
+  .lineup .cell:last-child{border-right:none}
+  .lineup .ic{width:30px;height:30px;margin:0 auto 8px;border-radius:50%;background:var(--verde);display:flex;align-items:center;justify-content:center}
+  .lineup .ic svg{width:16px;height:16px;stroke:var(--amarelo);fill:none;stroke-width:2.4}
+  .lineup .lab{font-size:10.5px;font-weight:700;letter-spacing:1px;color:#8a978f;text-transform:uppercase;margin-bottom:5px}
+  .lineup .val{font-weight:800;font-size:16px;color:#0a2e16;line-height:1.15}
+  .lineup .val small{display:block;font-weight:600;font-size:11.5px;color:var(--verde);margin-top:3px}
+
+  .ask{text-align:center;font-family:var(--display);font-weight:400;font-size:26px;color:var(--verde-esc);letter-spacing:.5px;margin-bottom:6px}
+  .ask-sub{text-align:center;color:#7c8a82;font-size:13.5px;margin-bottom:20px}
+
+  .rsvp{display:flex;gap:12px}
+  .btn{
+    flex:1;cursor:pointer;font-family:var(--body);font-weight:800;font-size:15px;
+    padding:16px 14px;border-radius:14px;border:none;display:flex;align-items:center;
+    justify-content:center;gap:9px;transition:transform .14s,box-shadow .2s,filter .2s;
+    text-transform:uppercase;letter-spacing:.5px;
+  }
+  .btn svg{width:20px;height:20px;stroke-width:3;fill:none}
+  .btn.yes{background:var(--verde);color:#fff;box-shadow:0 10px 22px -8px rgba(0,151,57,.7)}
+  .btn.yes svg{stroke:var(--amarelo)}
+  .btn.no{background:#f0f3f1;color:#6b7770}
+  .btn.no svg{stroke:#6b7770}
+  .btn:hover{transform:translateY(-3px)}
+  .btn.yes:hover{filter:brightness(1.06)}
+  .btn:active{transform:scale(.97)}
+  .btn.active.yes{background:var(--amarelo);color:var(--verde-esc);box-shadow:0 12px 28px -8px rgba(255,210,0,.8)}
+  .btn.active.yes svg{stroke:var(--verde-esc)}
+  .btn.active.no{background:#ffe3da;color:#c2452a}
+  .btn.active.no svg{stroke:#c2452a}
+
+  .resp{max-height:0;opacity:0;overflow:hidden;transition:max-height .5s ease,opacity .4s,margin .4s;margin-top:0}
+  .resp.show{max-height:340px;opacity:1;margin-top:18px}
+  .resp.yes-box{background:linear-gradient(135deg,#eafaf0,#dff6e8);border:2px solid var(--verde-claro);border-radius:16px;padding:20px;text-align:center}
+  .resp.no-box{background:#fff4f0;border:2px solid #ffc9b8;border-radius:16px;padding:18px;text-align:center}
+  .resp .gol{font-family:var(--display);font-size:30px;color:var(--verde-esc);letter-spacing:2px;margin-bottom:6px}
+  .resp p{font-size:13.5px;color:#3a5547;line-height:1.55;margin-bottom:16px}
+  .resp.no-box p{color:#a8442e;margin-bottom:0}
+  .resp.no-box .gol{color:#c2452a;font-size:24px}
+  .wa{
+    display:flex;align-items:center;justify-content:center;gap:10px;background:#25D366;color:#fff;
+    font-weight:800;font-size:15px;text-transform:uppercase;letter-spacing:.5px;padding:15px;
+    border-radius:13px;text-decoration:none;box-shadow:0 10px 22px -8px rgba(37,211,102,.7);transition:transform .14s;
+  }
+  .wa:hover{transform:translateY(-3px)}
+  .wa svg{width:22px;height:22px;fill:#fff}
+
+  .gift{
+    display:flex;align-items:center;justify-content:center;gap:10px;margin-top:22px;padding:15px;
+    border:2px dashed #d8e0db;border-radius:14px;text-decoration:none;color:#3a5547;font-size:13.5px;
+    font-weight:600;transition:border-color .2s,background .2s;
+  }
+  .gift:hover{border-color:var(--amarelo);background:#fffbe8}
+  .gift svg{width:18px;height:18px;stroke:var(--verde);fill:none;stroke-width:2}
+  .gift .opt{color:#9aa6a0;font-weight:500}
+
+  footer{text-align:center;color:rgba(255,255,255,.85);font-size:12px;margin-top:24px;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,.4)}
+  footer .h{color:var(--amarelo)}
+
+  @keyframes pop{to{opacity:1;transform:translateY(0) scale(1)}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  @media(max-width:480px){.content{padding:38px 18px 28px}.lineup .val{font-size:14px}.rsvp{flex-direction:column}}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="wrap">
+  <div class="ticket">
+    <div class="banner">
+      <svg class="ball" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="46" fill="#fff" stroke="#0a2e16" stroke-width="3"/>
+        <polygon points="50,30 62,39 57,53 43,53 38,39" fill="#0a2e16"/>
+        <path d="M50 4 L50 30 M88 38 L62 39 M73 82 L57 53 M27 82 L43 53 M12 38 L38 39" stroke="#0a2e16" stroke-width="3" fill="none"/>
+      </svg>
+      <span class="flag-tag">🇧🇷 Convocação Oficial</span>
+      <div class="stars">★ ★ ★ ★ ★</div>
+      <h1>VOCÊ FOI<br><span class="amarela">CONVOCADO!</span></h1>
+      <p class="sub">A seleção do meu aniversário tá fechando o time — tema Copa do Mundo. Bora pro gramado? 🏆</p>
+    </div>
+
+    <div class="perf"><span class="dash"></span></div>
+
+    <div class="content">
+      <div class="lineup">
+        <div class="cell">
+          <div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+          <div class="lab">Data</div>
+          <div class="val"><span>11/06</span><small>o dia do jogo</small></div>
+        </div>
+        <div class="cell">
+          <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg></div>
+          <div class="lab">Horário</div>
+          <div class="val"><span>19h</span><small>apito inicial</small></div>
+        </div>
+        <div class="cell">
+          <div class="ic"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+          <div class="lab">Estádio</div>
+          <div class="val"><span>A definir</span><small>em breve no grupo</small></div>
+        </div>
+      </div>
+
+      <div class="ask">VAI ENTRAR EM CAMPO?</div>
+      <div class="ask-sub">Confirma aí pra eu fechar a escalação ⚽</div>
+
+      <div class="rsvp">
+        <button class="btn yes" id="btnYes">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          Tô dentro!
+        </button>
+        <button class="btn no" id="btnNo">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          Não vou
+        </button>
+      </div>
+
+      <div class="resp yes-box" id="resYes">
+        <div class="gol">⚽ GOOOL! ⚽</div>
+        <p>Escalação confirmada! 🎉 Agora entra no vestiário (grupo do WhatsApp) pra ficar por dentro de tudo:</p>
+        <a class="wa" href="https://chat.whatsapp.com/DtpaydT3gUxCcMAAikQMLs" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><path d="M17.5 14.4c-.3-.2-1.7-.8-2-.9-.3-.1-.5-.2-.7.2s-.7.9-.9 1.1c-.2.2-.3.2-.6.1-1.5-.7-2.4-1.3-3.4-3-.3-.5.3-.4.7-1.4.1-.2 0-.4 0-.5 0-.2-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5 1.9.8 2.6.9 3.5.7.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.4zM12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.3A10 10 0 1 0 12 2z"/></svg>
+          Entrar no grupo
+        </a>
+      </div>
+
+      <div class="resp no-box" id="resNo">
+        <div class="gol">😢 BANCO DE RESERVAS</div>
+        <p>Poxa, vai ficar de fora? O time precisa de você! Se mudar de ideia, é só clicar em "Tô dentro!". 💚💛</p>
+      </div>
+
+      <a class="gift" href="https://www.amazon.com.br/hz/wishlist/ls/DPYOTDBPEVRB?ref_=wl_share" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+        Sugestões de presente <span class="opt">• opcional, sem pressão</span>
+      </a>
+    </div>
+  </div>
+
+  <footer>Feito com 💚💛 por <span class="h">@_devyas_</span> • Vai ter festa! 🏆</footer>
+</div>
+
+<script>
+const cv=document.getElementById('confetti'),ctx=cv.getContext('2d');
+let parts=[],raf=null;
+function size(){cv.width=innerWidth;cv.height=innerHeight}
+size();addEventListener('resize',size);
+const cols=['#009739','#ffd200','#ffffff','#1eb854','#e6bd00'];
+function burst(){
+  parts=[];
+  for(let i=0;i<140;i++){
+    parts.push({x:innerWidth/2+(Math.random()-.5)*120,y:innerHeight*.32,
+      vx:(Math.random()-.5)*11,vy:Math.random()*-13-4,g:.32+Math.random()*.1,
+      s:6+Math.random()*7,c:cols[Math.floor(Math.random()*cols.length)],
+      rot:Math.random()*6.28,vr:(Math.random()-.5)*.3,life:1});
+  }
+  if(!raf)anim();
+}
+function anim(){
+  ctx.clearRect(0,0,cv.width,cv.height);let alive=false;
+  parts.forEach(p=>{
+    p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;p.life-=.008;
+    if(p.life>0&&p.y<innerHeight+30){alive=true;
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.globalAlpha=Math.max(p.life,0);
+      ctx.fillStyle=p.c;ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);ctx.restore();}
+  });
+  if(alive)raf=requestAnimationFrame(anim);else{ctx.clearRect(0,0,cv.width,cv.height);raf=null}
+}
+const by=document.getElementById('btnYes'),bn=document.getElementById('btnNo');
+const ry=document.getElementById('resYes'),rn=document.getElementById('resNo');
+by.addEventListener('click',()=>{by.classList.add('active');bn.classList.remove('active');ry.classList.add('show');rn.classList.remove('show');burst();});
+bn.addEventListener('click',()=>{bn.classList.add('active');by.classList.remove('active');rn.classList.add('show');ry.classList.remove('show');});
+</script>
+</body>
+</html>
